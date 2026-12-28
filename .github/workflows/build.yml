@@ -90,15 +90,18 @@ jobs:
           # Geode mods may store the version with or without the leading v.
           TAG="v${MOD_VERSION#v}"
 
-          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
-            echo "::notice::Tag ref refs/tags/${TAG} is unavailable; release publication skipped."
-            exit 0
-          fi
-
           mapfile -d '' GEODE_FILES < <(find release-files -type f -name '*.geode' -print0)
           if [[ ${#GEODE_FILES[@]} -eq 0 ]]; then
             echo "::error::No .geode package found in downloaded merge artifact at release-files/."
             exit 1
+          fi
+
+          if ! gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ref refs/tags/${TAG} is unavailable; creating it at ${GITHUB_SHA}."
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+              --method POST \
+              -f "ref=refs/tags/${TAG}" \
+              -f "sha=${GITHUB_SHA}" >/dev/null
           fi
 
           RELEASE_EXISTS=false
@@ -106,7 +109,8 @@ jobs:
             RELEASE_EXISTS=true
           else
             echo "GitHub Release ${TAG} not found; creating release metadata for the existing tag."
-            gh release create "$TAG" --title "$TAG" --notes "Release ${TAG}"
+            gh release create "$TAG" --title "$TAG" --notes "Release ${TAG}" --verify-tag
+            RELEASE_EXISTS=true
           fi
 
           for FILE in "${GEODE_FILES[@]}"; do
