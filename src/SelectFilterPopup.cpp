@@ -7,9 +7,13 @@ using namespace geode::prelude;
 std::vector<Filter> currentFilter;
 bool filtersEnabled = true;
 
+static std::string getInputString(TextInput* input) {
+    return static_cast<std::string>(input->getString());
+}
+
 MoreSelectFiltersPopup* MoreSelectFiltersPopup::create() { 
     auto ret = new MoreSelectFiltersPopup();
-    if (ret->initAnchored(350.0f, 276.0f)) {
+    if (ret->init()) {
         ret->autorelease();
         return ret;
     }
@@ -17,7 +21,9 @@ MoreSelectFiltersPopup* MoreSelectFiltersPopup::create() {
     return nullptr;
 }
 
-bool MoreSelectFiltersPopup::setup() {
+bool MoreSelectFiltersPopup::init() {
+    if (!Popup::init(350.0f, 276.0f)) return false;
+
     this->setTitle("Select Filter");
 
     auto mainMenu = CCMenu::create();
@@ -110,7 +116,7 @@ bool MoreSelectFiltersPopup::setup() {
         }
         else string = filter.stringVal;
         auto input = getTextInput(filter.type);
-        input->setString(input->getString() + string + ",");
+        input->setString(getInputString(input) + string + ",");
         getToggler(filter.type)->toggle(filter.notEquals);
     }
     for (auto menu : CCArrayExt<CCNode*>(filtersContainer->getChildren())) trimTextInput(menu->getID());
@@ -135,44 +141,44 @@ void MoreSelectFiltersPopup::onCopyFromObject(CCObject* sender) {
         return;
     }
     for (auto obj : CCArrayExt<GameObject*>(objs)) {
-        if (filter == "object id") input->setString(input->getString() + "," + std::to_string(obj->m_objectID));
+        if (filter == "object id") input->setString(getInputString(input) + "," + std::to_string(obj->m_objectID));
         else if (filter == "group") {
             if (auto groups = obj->m_groups) {
                 for (auto group : *groups) {
-                    if (group != 0) input->setString(input->getString() + "," + std::to_string(group));
+                    if (group != 0) input->setString(getInputString(input) + "," + std::to_string(group));
                 }
             }
         }
         else if (filter == "layer") {
             auto layer = static_cast<int>(obj->m_zLayer) == 0 ? static_cast<int>(obj->m_defaultZLayer) : static_cast<int>(obj->m_zLayer);
-            input->setString(input->getString() + "," + intTypesMapReverse.at(layer));
+            input->setString(getInputString(input) + "," + intTypesMapReverse.at(layer));
         }
         else if (filter == "z order") {
             auto order = obj->m_zOrder == 0 ? obj->m_defaultZOrder : obj->m_zOrder;
-            input->setString(input->getString() + "," + std::to_string(order));
+            input->setString(getInputString(input) + "," + std::to_string(order));
         }
         else if (filter == "color") {
             std::vector<GJSpriteColor*> cols;
             for (auto col : {obj->m_baseColor, obj->m_detailColor}) if (col) cols.push_back(col);
             for (auto col : cols) {
                 auto color = col->m_colorID == 0 ? col->m_defaultColorID : col->m_colorID;
-                input->setString(input->getString() + "," + (intTypesMapReverse.contains(color) ? intTypesMapReverse.at(color) : std::to_string(color)));
+                input->setString(getInputString(input) + "," + (intTypesMapReverse.contains(color) ? intTypesMapReverse.at(color) : std::to_string(color)));
             }
         }
         else if (filter == "scale") {
             std::string string = "";
             if (obj->m_scaleX == obj->m_scaleY) string = floatToFormattedString(obj->m_scaleX);
             else string = floatToFormattedString(obj->m_scaleX) + "x," + floatToFormattedString(obj->m_scaleY) + "y";
-            input->setString(input->getString() + "," + string);
+            input->setString(getInputString(input) + "," + string);
         }
         else if (filter == "hsv") {
             std::vector<GJSpriteColor*> cols;
             for (auto col : {obj->m_baseColor, obj->m_detailColor}) if (col) cols.push_back(col);
             for (auto col : cols) {
                 if (!col->m_usesHSV) continue;
-                if (col->m_hsv.h != 0) input->setString(input->getString() + "," + floatToFormattedString(col->m_hsv.h) + "h");
-                if (col->m_hsv.s != 1) input->setString(input->getString() + "," + floatToFormattedString(col->m_hsv.s) + "s");
-                if (col->m_hsv.v != 1) input->setString(input->getString() + "," + floatToFormattedString(col->m_hsv.v) + "b");
+                if (col->m_hsv.h != 0) input->setString(getInputString(input) + "," + floatToFormattedString(col->m_hsv.h) + "h");
+                if (col->m_hsv.s != 1) input->setString(getInputString(input) + "," + floatToFormattedString(col->m_hsv.s) + "s");
+                if (col->m_hsv.v != 1) input->setString(getInputString(input) + "," + floatToFormattedString(col->m_hsv.v) + "b");
             }
         }
         else if (filter == "type") {
@@ -184,10 +190,10 @@ void MoreSelectFiltersPopup::onCopyFromObject(CCObject* sender) {
             if (obj->m_isHighDetail) string += ",detail";
             if (obj->m_objectType == GameObjectType::Hazard) string += ",hazard";
             if (obj->m_objectType == GameObjectType::Solid) string += ",solid";
-            input->setString(input->getString() + string);
+            input->setString(getInputString(input) + string);
         }
         trimTextInput(filter);
-        input->setString(trimDuplicates(input->getString()));
+        input->setString(trimDuplicates(getInputString(input)));
     }
 }
 
@@ -215,14 +221,14 @@ void MoreSelectFiltersPopup::saveValues() { // every filter obj has its own != t
     std::vector<std::string> type {"object id", "group", "layer", "z order", "color", "scale", "hsv", "type"};
     for (int i = 0; i < 5; i++) {
         auto notEquals = getTogglerEquals(type[i]);
-        for (auto num : getIntVector(getTextInput(type[i])->getString())) currentFilter.emplace_back(Filter{type[i], 0, num, {}, "", notEquals});
+        for (auto num : getIntVector(getInputString(getTextInput(type[i])))) currentFilter.emplace_back(Filter{type[i], 0, num, {}, "", notEquals});
     }
     for (int i = 0; i < 2; i++) {
         auto notEquals = getTogglerEquals(type[i + 5]);
-        for (auto& typedFloat : getTypedFloatVector(getTextInput(type[i + 5])->getString())) currentFilter.emplace_back(Filter{type[i + 5], 1, 0, typedFloat, "", notEquals});
+        for (auto& typedFloat : getTypedFloatVector(getInputString(getTextInput(type[i + 5])))) currentFilter.emplace_back(Filter{type[i + 5], 1, 0, typedFloat, "", notEquals});
     }
     auto notEquals = getTogglerEquals(type[7]);
-    for (auto& string : getStringVector(getTextInput(type[7])->getString())) currentFilter.emplace_back(Filter{type[7], 2, 0, {}, string, notEquals});
+    for (auto& string : getStringVector(getInputString(getTextInput(type[7])))) currentFilter.emplace_back(Filter{type[7], 2, 0, {}, string, notEquals});
 }
 
 TextInput* MoreSelectFiltersPopup::getTextInput(const std::string& id) {
@@ -235,7 +241,7 @@ TextInput* MoreSelectFiltersPopup::getTextInput(CCObject* button) {
 
 void MoreSelectFiltersPopup::trimTextInput(const std::string& id) {
     auto input = getTextInput(id);
-    auto string = input->getString();
+    auto string = getInputString(input);
         if (!string.empty()) {
             if (string.front() == ',') string.erase(string.begin());
             if (string.back() == ',') string.pop_back();

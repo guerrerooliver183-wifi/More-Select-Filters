@@ -1,4 +1,8 @@
 #include "ParseInput.hpp"
+#include <cstdlib>
+#include <iomanip>
+#include <sstream>
+#include <unordered_set>
 
 std::string floatToFormattedString(float num) { // lowk ts just a utils file but i dont wanna change the name
     std::stringstream ss;

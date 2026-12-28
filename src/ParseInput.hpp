@@ -1,4 +1,7 @@
 #pragma once
+#include <string>
+#include <unordered_map>
+#include <vector>
 #include "SelectFilterPopup.hpp"
 
 inline const std::unordered_map<std::string, int> intTypesMap{

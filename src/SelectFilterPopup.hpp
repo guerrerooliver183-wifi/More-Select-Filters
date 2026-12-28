@@ -1,4 +1,5 @@
 #pragma once
+#include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
 
@@ -19,12 +20,12 @@ struct Filter {
 extern std::vector<Filter> currentFilter;
 extern bool filtersEnabled;
 
-class MoreSelectFiltersPopup : public geode::Popup<> {
+class MoreSelectFiltersPopup : public geode::Popup {
 public:
     CCNode* m_filtersContainer = nullptr;
 
     static MoreSelectFiltersPopup* create();
-    bool setup() override;
+    bool init();
 
     void onClear(CCObject* sender);
     void onCopyFromObject(CCObject* sender);

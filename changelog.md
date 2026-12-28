@@ -1,3 +1,9 @@
+## v1.0.8-beta.1
+- **Updated** compatibility with Geometry Dash 2.2091 and Geode 6.0.0
+
+## v1.0.7-beta.1
+- **Updated** compatibility with Geometry Dash 2.2081 and Geode 5.0.0
+
 ## v1.0.6
 - **Added** source
 

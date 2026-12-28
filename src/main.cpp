@@ -100,12 +100,52 @@ bool validObject(GameObject* obj, const std::vector<Filter>& filterVector) { //t
 }
 
 class $modify(EditUI, EditorUI) {
-    bool init(LevelEditorLayer* lel) {	
+    bool init(LevelEditorLayer* lel) {
 	    if (!EditorUI::init(lel)) return false;
-        auto button = CCMenuItemSpriteExtra::create(CCSprite::create("popupbutton.png"_spr), this, menu_selector(EditUI::onOpenFilterMenu));
-        button->setPosition(ccp(162.0f, -21.5f));
+        if (!m_deleteMenu || m_deleteMenu->getChildByID("nwo5.more_select_filters.open")) return true;
+
+        auto sprite = CCSprite::create("popupbutton.png"_spr);
+        if (!sprite) return true;
+
+        auto button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(EditUI::onOpenFilterMenu));
+        if (!button) return true;
         button->setScale(0.85f);
         button->m_baseScale = 0.85f;
+        button->setID("nwo5.more_select_filters.open");
+
+        // Place the button beside the bottom-row Custom control, adapting to
+        // the current delete-menu layout instead of fixed 2.2074-era coordinates.
+        bool hasVisibleChild = false;
+        float bottomRowY = 0.0f;
+        for (auto child : CCArrayExt<CCNode*>(m_deleteMenu->getChildren())) {
+            if (!child || !child->isVisible()) continue;
+            auto bounds = child->boundingBox();
+            auto childCenterY = bounds.origin.y + bounds.size.height / 2.0f;
+            if (!hasVisibleChild || childCenterY < bottomRowY) {
+                hasVisibleChild = true;
+                bottomRowY = childCenterY;
+            }
+        }
+
+        float rightEdge = 0.0f;
+        float targetY = bottomRowY;
+        bool hasBottomRowChild = false;
+        auto rowTolerance = button->getContentSize().height * button->getScaleY() * 0.75f;
+        for (auto child : CCArrayExt<CCNode*>(m_deleteMenu->getChildren())) {
+            if (!child || !child->isVisible()) continue;
+            auto bounds = child->boundingBox();
+            auto childCenterY = bounds.origin.y + bounds.size.height / 2.0f;
+            if (childCenterY > bottomRowY + rowTolerance) continue;
+
+            auto childRight = bounds.origin.x + bounds.size.width;
+            if (!hasBottomRowChild || childRight > rightEdge) {
+                hasBottomRowChild = true;
+                rightEdge = childRight;
+                targetY = childCenterY;
+            }
+        }
+        auto buttonHalfWidth = button->getContentSize().width * button->getScaleX() / 2.0f;
+        button->setPosition(ccp(hasBottomRowChild ? rightEdge + buttonHalfWidth + 8.0f : 162.0f, targetY));
         m_deleteMenu->addChild(button);
         return true;
     }

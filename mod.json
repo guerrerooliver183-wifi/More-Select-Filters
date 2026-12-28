@@ -1,14 +1,14 @@
 {
-	"geode": "4.4.0",
+	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2074",
-		"android": "2.2074",
-		"mac": "2.2074",
-		"ios": "2.2074"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "nwo5.more_select_filters",
 	"name": "More Select Filters",
-	"version": "v1.0.6",
+	"version": "v1.0.8-beta.1",
 	"developer": "Nwo5",
 	"description": "Adds a new menu with more select filters.",
 	"links": {"source": "https://github.com/Nwo5-trg/More-Select-Filters"},
